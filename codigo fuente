@@ -1,0 +1,33 @@
+import socket
+
+def iniciar_servidor():
+    servidor_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    servidor_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+
+    host = '127.0.0.1'
+    puerto = 8080
+    servidor_socket.bind((host, puerto))
+
+    servidor_socket.listen(1)
+    print(f"[*] Servidor escuchando en http://{host}:{puerto}")
+    print("[*] Esperando a que ocurra el TCP 3-way handshake...")
+
+    while True: 
+        conexion_cliente, direccion_cliente = servidor_socket.accept()
+        print(f"\n[+] ¡Conexión TCP establecida con éxito desde {direccion_cliente}!")
+
+        peticion = conexion_cliente.recv(1024).decode('utf-8')
+        print(f"--- Solicitud recibida del cliente ---\n{peticion}")
+
+        respuesta_html = (
+            "HTTP/1.1 200 OK\r\n"
+            "Content-Type: text/html; charset=utf-8\r\n\r\n"
+            "<html><body><h1> ¡Hola desde el servidor TCP simulado de la WWW! </h1></body></html>"
+        )
+        conexion_cliente.sendall(respuesta_html.encode('utf-8'))
+
+        conexion_cliente.close()
+        print("[*] Conexión cerrada por el servidor.")
+
+if __name__ == "__main__":
+    iniciar_servidor()
